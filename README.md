@@ -1,4 +1,4 @@
-# TriulzaHackaton
+# Hackathon_bolzano
 
 Starter per un hackathon con frontend Next.js/React/TypeScript e Tailwind CSS, backend Python/FastAPI e avvio tramite Docker Compose. Il frontend offre una CRUD items con menu laterale, elenco paginato e moduli collegati alle API reali. I dati backend sono mock in memoria e si ripristinano al riavvio. Nessun database.
 
