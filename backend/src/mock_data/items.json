@@ -1,0 +1,12 @@
+[
+  {
+    "id": 1,
+    "name": "First item",
+    "description": "Example fixture."
+  },
+  {
+    "id": 2,
+    "name": "Second item",
+    "description": "Replace when the domain is defined."
+  }
+]
