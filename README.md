@@ -1,26 +1,26 @@
-# Hackathon_bolzano
+# Full-Stack Hackathon Starter
 
-Starter per un hackathon con frontend Next.js/React/TypeScript e Tailwind CSS, backend Python/FastAPI e avvio tramite Docker Compose. Il frontend offre una CRUD items con menu laterale, elenco paginato e moduli collegati alle API reali. I dati backend sono mock in memoria e si ripristinano al riavvio. Nessun database.
+A generic starter template for hackathons and rapid prototyping, featuring a Next.js/React/TypeScript + Tailwind CSS frontend, a Python/FastAPI backend, and Docker Compose orchestration. The frontend provides an items CRUD interface with a sidebar menu, paginated list, and forms connected to live API endpoints. Backend data is stored as in-memory mocks and resets on restart. No database required.
 
 ## Frontend
 
-Setup locale e Docker, configurazione ambiente, struttura e verifiche sono documentati nel [README del frontend](frontend/README.md). Interfaccia su http://localhost:3000 con le porte predefinite.
+Local and Docker setup, environment configuration, structure, and verification steps are documented in the [Frontend README](frontend/README.md). Interface available at `http://localhost:3000` with default ports.
 
 ## Backend
 
-Setup, configurazione ambiente, avvio Docker, endpoint, Swagger e test sono documentati nel [README del backend](backend/README.md).
+Setup, environment configuration, Docker startup, endpoints, Swagger documentation, and tests are documented in the [Backend README](backend/README.md).
 
-## Documentazione
+## Documentation
 
-- [Struttura del progetto](PROJECT_STRUCTURE.md)
-- [Architettura frontend e backend](docs/ARCHITECTURE.md)
-- [Overview del team](docs/00_TEAM_OVERVIEW.md)
-- [Git e GitFlow](docs/01_GIT_GITFLOW.md)
-- [Collaborazione GitHub](docs/02_GITHUB_COLLABORATION.md)
-- [Versioning e release](docs/03_VERSIONING_RELEASE.md)
-- [Linee guida AI](docs/04_AI_GUIDELINES.md)
-- [Docker](docs/05_DOCKER_SETUP.md)
+- [Project Structure](PROJECT_STRUCTURE.md)
+- [Frontend and Backend Architecture](docs/ARCHITECTURE.md)
+- [Team Overview](docs/00_TEAM_OVERVIEW.md)
+- [Git and GitFlow](docs/01_GIT_GITFLOW.md)
+- [GitHub Collaboration](docs/02_GITHUB_COLLABORATION.md)
+- [Versioning and Releases](docs/03_VERSIONING_RELEASE.md)
+- [AI Guidelines](docs/04_AI_GUIDELINES.md)
+- [Docker Setup](docs/05_DOCKER_SETUP.md)
 
 ## Workflow
 
-Feature da `develop`, PR con review indipendente e Conventional Commits. Nessun push diretto su `main`/`develop`; merge e release restano ai responsabili umani. Nessuna CI/CD.
+Feature branches from `develop`, Pull Requests with independent review, and Conventional Commits. No direct pushes to `main`/`develop`; merges and releases are handled by human maintainers. No CI/CD.
