@@ -1,14 +1,14 @@
 # Frontend
 
-Frontend di TriulzaHackaton con CRUD items collegata al backend FastAPI. Endpoint e dati mock sono descritti nel [README backend](../backend/README.md).
+The frontend for `fullstack-hackathon-starter`, with item CRUD connected to the FastAPI backend. Endpoints and mock data are documented in the [backend README](../backend/README.md).
 
-## Gestione items
+## Managing items
 
-La pagina `/` presenta menu laterale (richiudibile su mobile), elenco con 10 items per pagina, conteggio e aggiornamento manuale. Selezionare il nome per leggere il dettaglio; usare **Nuovo item**, **Modifica** o **Elimina** per le operazioni. L'eliminazione richiede conferma.
+The `/` page provides a sidebar (collapsible on mobile), a list with 10 items per page, an item count, and manual refresh. Select an item's name to view its details. Use the create, edit, or delete controls to manage items; deletion requires confirmation. The current application interface uses Italian labels.
 
-Il nome è obbligatorio, fino a 100 caratteri, e non può contenere solo spazi. La descrizione è facoltativa, fino a 1000 caratteri. Caricamento, elenco vuoto, errori e conferme sono mostrati nell'interfaccia. I dati restano nel backend in memoria: ricaricare il browser li conserva, riavviare il backend li ripristina.
+Names are required, allow up to 100 characters, and cannot contain only whitespace. Descriptions are optional and allow up to 1000 characters. The interface displays loading, empty, error, and confirmation states. Data stays in backend memory: refreshing the browser preserves it, while restarting the backend restores the initial data.
 
-Le chiamate partono dal browser verso `NEXT_PUBLIC_API_BASE_URL`, senza proxy Next.js o autenticazione. Il backend deve essere avviato e consentire l'origine frontend in CORS. Nessuna nuova dipendenza UI: componenti React, Tailwind e dialog HTML nativo.
+Requests go directly from the browser to `NEXT_PUBLIC_API_BASE_URL`, without a Next.js proxy or authentication. The backend must be running and allow the frontend origin through CORS. The interface uses React components, Tailwind, and native HTML dialogs without an additional UI dependency.
 
 ## Stack
 
@@ -17,14 +17,14 @@ Le chiamate partono dal browser verso `NEXT_PUBLIC_API_BASE_URL`, senza proxy Ne
 - Tailwind CSS v4
 - ESLint
 
-## Requisiti
+## Requirements
 
-- Node.js 22 e npm (per lo sviluppo locale)
-- Docker Desktop oppure Docker Engine con Compose **v2.22+** (per lo sviluppo con Docker, serve `--watch`)
+- Node.js 22 and npm for local development.
+- Docker Desktop or Docker Engine with Compose **v2.22+** for Docker development using `--watch`.
 
-## Configurazione
+## Configuration
 
-Eseguire dalla **radice del repository**, solo se `frontend/.env` non esiste già.
+Run from the **repository root**, only if `frontend/.env` does not already exist.
 
 PowerShell:
 
@@ -38,34 +38,36 @@ Bash:
 cp frontend/.env.example frontend/.env
 ```
 
-Poi adatta i valori in `.env`. Il file `.env` non va mai committato.
+Adjust the values in `.env` as needed. Never commit this file.
 
-### Variabili d'ambiente
+### Environment variables
 
-| Variabile | Default | Ambito | Descrizione |
+| Variable | Default | Scope | Description |
 |---|---|---|---|
-| `NEXT_PUBLIC_APP_URL` | `http://localhost:3000` | browser + server | URL pubblico del frontend |
-| `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8000` | browser + server | Base URL delle API usata dal browser |
-| `API_INTERNAL_URL` | `NEXT_PUBLIC_API_BASE_URL` | solo server | Base URL delle API usata dal server Next. In Docker: `http://backend:8000` |
-| `API_TIMEOUT_MS` | `10000` | solo server | Valore configurato per il futuro client API (ms); attualmente nessuna chiamata lo applica |
-| `LOG_LEVEL` | `info` | solo server | `debug` \| `info` \| `warn` \| `error` \| `silent` |
-| `NEXT_PUBLIC_LOG_LEVEL` | `info` | browser | Come `LOG_LEVEL`, per il codice client |
-| `FRONTEND_PORT` | `3000` | Docker Compose | Porta sull'host. Con i comandi di questa guida va definita nella shell |
-| `NEXT_TELEMETRY_DISABLED` | `1` | build/dev | Disattiva la telemetria di Next.js |
+| `NEXT_PUBLIC_APP_URL` | `http://localhost:3000` | browser + server | Public frontend URL |
+| `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8000` | browser + server | API base URL used by the browser |
+| `API_INTERNAL_URL` | `NEXT_PUBLIC_API_BASE_URL` | server only | API base URL for the Next.js server. In Docker: `http://backend:8000` |
+| `API_TIMEOUT_MS` | `10000` | server only | Configured timeout for a future API client (ms); no current request applies it |
+| `LOG_LEVEL` | `info` | server only | `debug` \| `info` \| `warn` \| `error` \| `silent` |
+| `NEXT_PUBLIC_LOG_LEVEL` | `info` | browser | Same as `LOG_LEVEL`, for client code |
+| `FRONTEND_PORT` | `3000` | Docker Compose | Host port. Set it in the shell when using this guide's commands |
+| `NEXT_TELEMETRY_DISABLED` | `1` | build/dev | Disables Next.js telemetry |
 
-> **Attenzione:** le variabili `NEXT_PUBLIC_*` vengono inserite nel bundle JavaScript all'avvio o al build. Dopo averle modificate devi riavviare `npm run dev` (o il container).
+> **Note:** `NEXT_PUBLIC_*` variables are included in the JavaScript bundle at startup or build time. After changing them, restart `npm run dev` or the container.
 
-Il backend è FastAPI: la base URL non include `/api`; gli endpoint sono, ad esempio, `/api/health` e `/api/items`. In Compose `API_INTERNAL_URL` è impostato a `http://backend:8000` e prevale sul valore di `frontend/.env`. Dal browser usare invece `http://localhost:8000` (o la porta host scelta). Non inserire segreti nelle variabili `NEXT_PUBLIC_*`.
+The FastAPI base URL does not include `/api`; endpoint paths include `/api/health` and `/api/items`. Compose sets `API_INTERNAL_URL` to `http://backend:8000`, overriding `frontend/.env`. Browser requests must use `http://localhost:8000` or the chosen host port. Never put secrets in `NEXT_PUBLIC_*` variables.
 
-Nel codice le variabili si leggono da `lib/config.ts` (`publicConfig`, `serverConfig`), non da `process.env`. Per i log si usa `lib/logger.ts`:
+Read configuration through `lib/config.ts` (`publicConfig`, `serverConfig`), not directly from `process.env`. Use `lib/logger.ts` for logging:
 
 ```ts
 import { logger } from "@/lib/logger";
 
-logger.info("pagina caricata");
+logger.info("Page loaded");
 ```
 
-## Sviluppo locale (senza Docker)
+## Local development (without Docker)
+
+Run these commands from the repository root:
 
 ```bash
 cd frontend
@@ -73,28 +75,28 @@ npm ci
 npm run dev
 ```
 
-Eseguire questi comandi dalla radice. L'app è su <http://localhost:3000>. Per avviare separatamente il backend, seguire il relativo README. `FRONTEND_PORT` configura solo Compose: per cambiare porta al server locale usare `npm run dev -- --port 3001`.
+The app is available at <http://localhost:3000>. Follow the backend README to start the backend separately. `FRONTEND_PORT` applies only to Compose; use `npm run dev -- --port 3001` to change the local development server port.
 
-## Sviluppo con Docker
+## Docker development
 
-Lancia i comandi dalla **root** del repository, dove si trova `compose.yaml`:
+Run commands from the **repository root**, where `compose.yaml` is located.
 
-Preparare anche `backend/.env` come indicato nel [README backend](../backend/README.md#setup-backend): il servizio frontend dipende dal backend e lo avvia automaticamente.
+Prepare `backend/.env` as described in the [backend README](../backend/README.md#setup-backend). The frontend service depends on the backend and starts it automatically.
 
 ```bash
 docker compose --env-file ./backend/.env up --build --watch
 ```
 
-- L'app è su <http://localhost:3000> (oppure sulla porta impostata in `FRONTEND_PORT`).
-- `--watch` usa Compose Watch: le modifiche in `frontend/` vengono copiate nel container e Next le ricarica a caldo (HMR). Sostituisce i bind mount, che su Docker Desktop per Windows non propagano in modo affidabile gli eventi del filesystem.
-- Se cambia `package-lock.json`, l'immagine viene ricostruita in automatico.
-- `frontend/.env` viene caricato se esiste. Altrimenti si usano i default.
-- L'immagine è **solo per lo sviluppo**: avvia `next dev`, non è un'immagine di produzione.
-- `depends_on` stabilisce l'ordine di avvio, ma non attende il superamento dell'healthcheck backend.
-- Per cambiare la porta frontend in PowerShell: `$env:FRONTEND_PORT = "3001"` prima dell'avvio. Il valore in `frontend/.env` non configura il mapping host di Compose. Con `--env-file ./backend/.env` il file `.env` della root non viene caricato automaticamente per l'interpolazione.
-- Se si cambia porta frontend, aggiornare `NEXT_PUBLIC_APP_URL` e `CORS_ORIGINS` in `backend/.env`. Se si cambia `PORT` del backend, aggiornare `NEXT_PUBLIC_API_BASE_URL`; la porta interna Docker rimane 8000.
+- The app is available at <http://localhost:3000> or the port set through `FRONTEND_PORT`.
+- `--watch` enables Compose Watch: changes in `frontend/` are copied into the container and Next.js applies hot module replacement (HMR). This replaces bind mounts, which may not reliably propagate filesystem events on Docker Desktop for Windows.
+- Changes to `package-lock.json` automatically rebuild the image.
+- `frontend/.env` is loaded if present; otherwise, defaults apply.
+- The image is **for development only** and runs `next dev`. It is not a production image.
+- `depends_on` sets startup order but does not wait for the backend health check to pass.
+- To change the frontend port in PowerShell, set `$env:FRONTEND_PORT = "3001"` before startup. A value in `frontend/.env` does not configure Compose's host-port mapping. With `--env-file ./backend/.env`, the root `.env` is not automatically loaded for interpolation.
+- If the frontend port changes, update `NEXT_PUBLIC_APP_URL` and the backend's `CORS_ORIGINS` in `backend/.env`. If the backend's `PORT` changes, update `NEXT_PUBLIC_API_BASE_URL`; Docker's internal backend port remains 8000.
 
-Comandi utili:
+Useful commands:
 
 ```bash
 docker compose --env-file ./backend/.env ps
@@ -102,36 +104,36 @@ docker compose --env-file ./backend/.env logs -f frontend
 docker compose --env-file ./backend/.env down
 ```
 
-## Script npm
+## npm scripts
 
-| Comando | Descrizione |
+| Command | Description |
 |---|---|
-| `npm run dev` | Server di sviluppo con hot reload |
-| `npm run build` | Build di produzione |
-| `npm run start` | Avvia la build di produzione |
-| `npm run lint` | ESLint |
+| `npm run dev` | Development server with hot reload |
+| `npm run build` | Production build |
+| `npm run start` | Start the production build |
+| `npm run lint` | Run ESLint |
 
-## Struttura
+## Structure
 
+```text
+app/        Routes, layouts, and global styles (App Router)
+components/ Icons and item CRUD components
+lib/        Configuration (config.ts) and logger (logger.ts)
+            HTTP client and item types (items-api.ts)
 ```
-app/        route, layout e stili globali (App Router)
-components/ icone e componenti della CRUD items
-lib/        configurazione (config.ts) e logger (logger.ts)
-            client HTTP e tipi items (items-api.ts)
-```
 
-`public/` potrà contenere asset statici quando necessario. Convenzioni e procedura per aggiungere funzionalità in [architettura](../docs/ARCHITECTURE.md); istruzioni per agenti in [AGENTS.md](AGENTS.md).
+Add static assets to `public/` when needed. See the [architecture guide](../docs/ARCHITECTURE.md) for conventions and feature development, and [AGENTS.md](AGENTS.md) for agent instructions.
 
-## Verifiche
+## Verification
 
-Dalla cartella `frontend`, dopo `npm ci`:
+From the `frontend` folder, after running `npm ci`:
 
 ```bash
 npm run lint
 npm run build
 ```
 
-In alternativa, dalla radice con Docker e `backend/.env` preparato:
+Alternatively, run from the repository root with Docker and `backend/.env` prepared:
 
 ```bash
 docker compose --env-file ./backend/.env config --quiet
@@ -139,22 +141,22 @@ docker compose --env-file ./backend/.env run --rm --no-deps --build frontend npm
 docker compose --env-file ./backend/.env run --rm --no-deps frontend npm run build
 ```
 
-La build esegue anche il controllo TypeScript di Next.js. Non esistono ancora uno script `test` o una suite automatizzata frontend. Il layout usa font Google tramite `next/font`: la build può richiedere accesso alla rete per scaricarli.
+The build also runs Next.js TypeScript checks. There is no `test` script or automated frontend test suite yet. The layout uses Google Fonts through `next/font`, so the build may need network access to download them.
 
-Verifica manuale con backend attivo:
+Manual checks with the backend running:
 
-1. Controllare elenco, dettaglio e aggiornamento; creare un item e verificarne la presenza.
-2. Modificare nome e descrizione, anche svuotando la descrizione; verificare il rifiuto di nomi vuoti o composti solo da spazi.
-3. Annullare un'eliminazione, poi confermarla su un item di prova.
-4. Con più di 10 items, verificare entrambe le direzioni della paginazione e l'eliminazione dell'ultimo item dell'ultima pagina.
-5. Verificare menu mobile, moduli senza scorrimento orizzontale, focus da tastiera e chiusura dei dialog con Escape.
-6. Con backend fermo verificare errore e **Riprova**; riavviarlo e aggiornare l'elenco. I mock iniziali vengono ripristinati.
+1. Check the list, item details, and refresh. Create an item and verify that it appears.
+2. Edit the name and description, including clearing the description. Verify that empty and whitespace-only names are rejected.
+3. Cancel a deletion, then confirm deletion of a test item.
+4. With more than 10 items, check pagination in both directions and deletion of the last item on the last page.
+5. Check the mobile menu, forms without horizontal scrolling, keyboard focus, and closing dialogs with Escape.
+6. Stop the backend and check the error and retry control. Restart it and refresh the list; the initial mock data should be restored.
 
 ## Troubleshooting
 
-- **Porta 3000 occupata:** imposta `FRONTEND_PORT` nella shell per Docker, oppure passa `--port 3001` al comando di sviluppo locale.
-- **Le modifiche non si vedono nel container:** controlla di aver avviato con `--watch`.
-- **Dipendenze nuove non trovate nel container:** `docker compose --env-file ./backend/.env up --build --watch frontend`.
-- **Variabile `NEXT_PUBLIC_*` non aggiornata:** riavvia il server di sviluppo o il container.
-- **Backend irraggiungibile dal browser:** verificare porta host, `NEXT_PUBLIC_API_BASE_URL` e `CORS_ORIGINS`; non usare il nome Docker `backend` nell'URL pubblico.
-- **Backend non parte:** verificare che `backend/.env` esista e seguire il troubleshooting del backend.
+- **Port 3000 is busy:** set `FRONTEND_PORT` in the shell for Docker, or pass `--port 3001` to the local development command.
+- **Changes are not visible in the container:** check that you started Compose with `--watch`.
+- **New dependencies are missing in the container:** run `docker compose --env-file ./backend/.env up --build --watch frontend`.
+- **A `NEXT_PUBLIC_*` variable has not updated:** restart the development server or container.
+- **The browser cannot reach the backend:** check the host port, `NEXT_PUBLIC_API_BASE_URL`, and `CORS_ORIGINS`. Do not use the Docker hostname `backend` in the public URL.
+- **The backend does not start:** check that `backend/.env` exists and follow the backend troubleshooting guide.

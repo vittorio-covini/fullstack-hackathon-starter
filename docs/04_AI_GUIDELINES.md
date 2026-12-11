@@ -1,26 +1,31 @@
-# AI e IDE — linee guida comuni
+# AI and IDE guidelines
 
-## Libertà degli strumenti
-Ogni partecipante sceglie IDE, plugin e modello AI. Nessun tool specifico è obbligatorio. Le istruzioni del repository prevalgono sulle preferenze personali per gli standard condivisi del progetto.
+## Tool choice
 
-## Fonte di verità
-`AGENTS.md` contiene regole trasversali per gli agenti. I documenti `docs/` approfondiscono Git, GitHub, release e setup. File `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `.cursor/rules/`, `.windsurf/rules/` sono adattatori brevi. Non tutti i tool caricano automaticamente `AGENTS.md` o leggono link ai file: verificare supporto/versione e, se necessario, fornire esplicitamente i documenti all'agente.
+Each contributor chooses their IDE, plugins, and AI model. No specific tool is required. Repository instructions take precedence over personal preferences for shared project standards.
 
-## Regole AI
-- Lo sviluppatore è responsabile di ogni modifica generata dall'AI e deve poterla spiegare.
-- Non autorizzare push su `main`/`develop`, auto-merge, tag release e comandi distruttivi agli agenti.
-- Non inserire secrets, token o dati riservati in prompt, log o file versionati.
-- L'AI non deve inventare risultati di test: dichiarare cosa è stato effettivamente eseguito.
-- Preferire cambiamenti piccoli, testabili e compatibili con architettura e stile.
-- Non introdurre dipendenze o cambiare stack senza discussione.
-- Human review indipendente obbligatoria anche per PR create con AI.
+## Source of truth
 
-## Skill
-Le skill in `.agents/skills/` sono procedure riutilizzabili in formato `SKILL.md`. Il loro caricamento è specifico del tool. Dove un tool richiede un'altra posizione, usare adapter, symlink solo se supportati, o copia controllata generata; mai presumere compatibilità universale.
+`AGENTS.md` contains shared agent rules. The `docs/` guides cover Git, GitHub, releases, and setup. `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `.cursor/rules/`, and `.windsurf/rules/` serve as short adapters where present. Not every tool automatically loads `AGENTS.md` or follows file links. Check tool/version support and provide documents explicitly when needed.
 
-## Come lavorare con AI
-1. Indicare issue/requisito e documenti architetturali.
-2. Chiedere piano sintetico e rischi prima di modifiche grandi.
-3. Riesaminare diff e comandi suggeriti.
-4. Eseguire test con Docker e fare commit/PR come da standard.
-5. Esplicitare nella PR se e come è stato usato AI, solo se la policy del team lo richiede; non includere prompt contenenti dati sensibili.
+## AI rules
+
+- Developers are responsible for every AI-generated change and must be able to explain it.
+- Do not authorize agents to push to `main`/`develop`, auto-merge, create release tags, or run destructive commands.
+- Never put secrets, tokens, or confidential data in prompts, logs, or tracked files.
+- AI must not invent test results. Report what was actually run.
+- Prefer small, testable changes consistent with the architecture and code style.
+- Discuss new dependencies or stack changes before introducing them.
+- Independent human review is required, including for AI-created PRs.
+
+## Skills
+
+Skills in `.agents/skills/` are reusable procedures defined in `SKILL.md` files. Loading behavior depends on the tool. If a tool requires another location, use an adapter, a supported symlink, or a controlled generated copy. Never assume universal compatibility.
+
+## Working with AI
+
+1. Provide the issue or requirement and the relevant architecture documents.
+2. Request a brief plan and risk assessment before large changes.
+3. Review diffs and suggested commands.
+4. Run tests with Docker and follow the commit/PR standards.
+5. Describe whether and how AI was used in the PR only if team policy requires it. Do not include prompts containing sensitive data.

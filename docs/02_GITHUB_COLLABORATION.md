@@ -1,29 +1,34 @@
-# GitHub — repository, PR e review
+# GitHub — repository, PRs, and reviews
 
-## Settings iniziali
+## Initial settings
+
 - Default branch: `develop`.
 - Allow squash merging: ON; Allow merge commits: ON; Allow rebase merging: OFF.
 - Automatically delete head branches: ON.
-- Proteggere `main` e `develop` tramite Rulesets oppure branch protection (funzioni disponibili a seconda di piano e visibilità).
-- Per ENTRAMBI: require pull request, 1 approval, resolve conversations; bloccare force push e deletion.
-- `develop`: require linear history ON (compatibile con squash). `main`: require linear history OFF (necessario per merge commit).
-- **Require status checks: OFF** — non c'è CI. Non creare protezioni che attendono check inesistenti.
-- Abilitare se possibile dismissal of stale approvals on new commits; dopo rebase o modifiche, nuova review finale.
-- Se GitHub non riesce a far rispettare i metodi di merge in modo diverso per branch, applicare il criterio tramite convenzione e controllo del Release Owner.
-- Se disponibili, proteggere `v*` con tag rulesets (no modifica/eliminazione tag release).
+- Protect `main` and `develop` with rulesets or branch protection, subject to plan and repository visibility.
+- For **both** branches: require a pull request, one approval, and resolved conversations; block force pushes and deletion.
+- `develop`: require linear history ON (compatible with squash). `main`: require linear history OFF (needed for merge commits).
+- **Require status checks: OFF** — there is no CI. Do not require checks that do not exist.
+- Enable dismissal of stale approvals on new commits if available. Request a new final review after rebasing or making changes.
+- If GitHub cannot enforce different merge methods per branch, follow the convention and have the release owner verify it.
+- If available, protect `v*` with tag rulesets to prevent release tags from being changed or deleted.
 
-## Apertura PR
-Base `develop` per feature/fix, `main` per release/hotfix. Titolo conforme a Conventional Commits (es. `feat(auth): add sign in`). Descrivere obiettivo, cambiamenti, test davvero eseguiti e limitazioni. Includere screenshot solo se utili.
+## Opening a PR
 
-## Procedura review
-1. Developer esegue rebase su base aggiornata e i test disponibili nel suo Docker.
-2. Developer apre o aggiorna PR, compila checklist e chiede 1 review.
-3. Reviewer legge diff, verifica edge case e controlla dichiarazioni sui test.
-4. Commenti risolti, ultima approvazione valida, quindi merge secondo il branch target.
-5. Per feature/fix squash merge, verificando il messaggio finale; cancellare branch temporaneo.
+Target `develop` for features/fixes and `main` for releases/hotfixes. Use a Conventional Commit title, such as `feat(auth): add sign in`. Describe the goal, changes, tests actually run, and limitations. Include screenshots only when useful.
 
-## Senza CI/CD
-La review non dimostra che il codice funziona: la verifica è manuale. Prima del merge almeno avvio con Docker, test del progetto se esistenti, e prova funzionale pertinente. Se non si riesce a testare, dichiararlo e concordare il rischio con il reviewer. Una successiva CI GitHub Actions è facoltativa, ma non fa parte della baseline.
+## Review procedure
 
-## Limite organizzativo
-Con una sola persona disponibile non è possibile ottenere un'approvazione indipendente. Nominare almeno due persone con diritti adeguati, oppure esplicitare e registrare un'eccezione; non aggirare silenziosamente le protezioni.
+1. The developer rebases onto the updated base and runs available tests in Docker.
+2. The developer opens or updates the PR, completes the checklist, and requests one review.
+3. The reviewer reads the diff, checks edge cases, and verifies the reported tests.
+4. Resolve comments and obtain a valid final approval, then merge using the method for the target branch.
+5. For features/fixes, squash merge after checking the final commit message, then delete the temporary branch.
+
+## Working without CI/CD
+
+Review alone does not prove that the code works; verification is manual. Before merging, at least start the application with Docker, run existing project tests, and check the relevant functionality. If testing is not possible, state this and agree on the risk with the reviewer. GitHub Actions CI can be added later, but is outside the baseline.
+
+## Staffing constraint
+
+Independent approval is impossible with only one available contributor. Assign at least two people with suitable permissions, or explicitly document an exception. Do not silently bypass protections.

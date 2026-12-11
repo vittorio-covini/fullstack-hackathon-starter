@@ -1,8 +1,8 @@
-# Docker — sviluppo locale
+# Docker — local development
 
-Il progetto usa frontend Next.js e backend Python/FastAPI in container Linux. Procedure complete, variabili e troubleshooting nei README di [frontend](../frontend/README.md) e [backend](../backend/README.md#setup-backend). Il Dockerfile frontend è solo per sviluppo.
+The project runs a Next.js frontend and Python/FastAPI backend in Linux containers. See the [frontend README](../frontend/README.md) and [backend README](../backend/README.md#setup-backend) for full procedures, variables, and troubleshooting. The frontend Dockerfile is for development only.
 
-Dalla radice, copiare `backend/.env.example` in `backend/.env` e `frontend/.env.example` in `frontend/.env`, solo se non esistono già. Avviare Docker Desktop oppure Docker Engine con Compose **v2.22+** per Watch. Il file ambiente backend è richiesto; quello frontend è opzionale grazie ai default.
+From the repository root, copy `backend/.env.example` to `backend/.env` and `frontend/.env.example` to `frontend/.env` only if they do not already exist. Start Docker Desktop or Docker Engine with Compose **v2.22+** for Watch. The backend environment file is required; the frontend file is optional because defaults are provided.
 
 ~~~bash
 docker compose --env-file ./backend/.env config --quiet
@@ -14,12 +14,12 @@ docker compose --env-file ./backend/.env logs -f backend
 docker compose --env-file ./backend/.env down
 ~~~
 
-Il flag --env-file alimenta l'interpolazione della porta host; env_file nel servizio alimenta le variabili del container. La porta interna è 8000. Il target development include test e reload; base contiene il runtime senza strumenti di test. Il processo gira con utente non root.
+The `--env-file` flag supplies values for host-port interpolation; the service's `env_file` supplies container environment variables. The backend's internal port is 8000. Its `development` target includes tests and reload; `base` contains the runtime without test tools. The backend runs as a non-root user.
 
-Le indicazioni su target e utente sopra riguardano il backend. Il frontend usa Node.js 22 e pubblica la porta 3000; `FRONTEND_PORT` modifica la porta host. Con i comandi sopra impostarla nella shell (PowerShell: `$env:FRONTEND_PORT = "3001"`): `frontend/.env` non alimenta l'interpolazione Compose. Frontend su http://localhost:3000 e Swagger su http://localhost:8000/docs con i valori predefiniti.
+The frontend uses Node.js 22 and exposes port 3000. `FRONTEND_PORT` changes its host port. For the commands above, set it in the shell (PowerShell: `$env:FRONTEND_PORT = "3001"`); `frontend/.env` does not supply Compose interpolation values. With defaults, the frontend is at http://localhost:3000 and Swagger at http://localhost:8000/docs.
 
-Compose Watch sincronizza `frontend/` escludendo `node_modules/` e `.next/`; quando cambia `frontend/package-lock.json` ricostruisce l'immagine. Il backend usa invece bind mount e reload Uvicorn. `API_INTERNAL_URL` è impostato da Compose a `http://backend:8000`; l'URL pubblico deve usare l'host raggiungibile dal browser. Aggiornare CORS e URL pubblici se cambiano le porte. `depends_on` avvia il backend prima del frontend ma non ne attende l'healthcheck.
+Compose Watch syncs `frontend/`, excluding `node_modules/` and `.next/`, and rebuilds the image when `frontend/package-lock.json` changes. The backend uses bind mounts and Uvicorn reload. Compose sets `API_INTERNAL_URL` to `http://backend:8000`; the public URL must use a host reachable by the browser. Update CORS and public URLs when ports change. `depends_on` starts the backend before the frontend but does not wait for its health check.
 
-Il codice e i test del backend sono montati in sola lettura. I mock vivono in memoria e vengono azzerati al reload; non ci sono volumi dati o database. Non usare più processi o repliche con questo repository mock.
+Backend code and tests are mounted read-only. Mock data is stored in memory and resets on reload; there are no data volumes or databases. Do not use multiple processes or replicas with this mock repository.
 
-Non copiare secrets nell'immagine e non versionare .env. I requirements fissano le dipendenze dirette; un lock completo delle transitive rimane da introdurre. Verificare l'avvio sui sistemi del team prima della demo. Nessuna CI/CD prevista.
+Never copy secrets into images or commit `.env` files. Requirements files pin direct dependencies; a full lockfile for transitive dependencies has not yet been added. Verify startup on team members' systems before the demo. No CI/CD is included.

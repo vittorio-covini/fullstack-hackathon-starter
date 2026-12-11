@@ -1,71 +1,84 @@
-# Git e Simplified GitFlow
+# Git and simplified GitFlow
 
-## Branch e responsabilità
-- `main`: stato stabile, rilasci manuali/tag SemVer. Modifiche tramite PR da `develop` o `hotfix/*`.
-- `develop`: integrazione quotidiana, branch di partenza di `feature/*` e `fix/*`.
-- `feature/<descrizione>`: funzione breve, dal branch `develop`; `fix/<descrizione>`: bug non rilasciato; `hotfix/<descrizione>`: correzione urgente che parte da `main`.
-- Nomi in inglese, minuscoli e con trattini: `feature/user-login`, `fix/empty-state`.
-- Preferire un proprietario per branch: rebase/force push su branch condivisi solo previo coordinamento.
+## Branches and responsibilities
 
-## Flusso quotidiano
+- `main`: stable state with manual releases and SemVer tags. Changes arrive through PRs from `develop` or `hotfix/*`.
+- `develop`: daily integration and the starting point for `feature/*` and `fix/*`.
+- `feature/<description>`: small feature branched from `develop`; `fix/<description>`: unreleased bug fix from `develop`; `hotfix/<description>`: urgent fix branched from `main`.
+- Use lowercase English names with hyphens: `feature/user-login`, `fix/empty-state`.
+- Prefer one owner per branch. Coordinate before rebasing or force-pushing shared branches.
+
+## Daily workflow
+
 ```bash
 git switch develop
 git pull --ff-only origin develop
 git switch -c feature/user-login
-# modifica codice
+# Edit the code.
 git status
 git add <files>
 git diff --cached
 git commit -m "feat(auth): add login form"
 git push -u origin feature/user-login
 ```
-Aprire PR verso `develop`, utilizzare il template, chiedere un reviewer.
 
-## Sincronizzazione standard: rebase
-Prima della review finale (e ogni volta che il branch è indietro):
+Open a PR into `develop`, use the template, and request a reviewer.
+
+## Standard synchronization: rebase
+
+Before final review, and whenever your branch falls behind:
+
 ```bash
 git fetch origin
 git switch feature/user-login
 git rebase origin/develop
-# se già pubblicato e SOLO sul proprio branch:
+# If already published, and ONLY on your own branch:
 git push --force-with-lease
 ```
-Il rebase riscrive gli SHA dei commit; `--force-with-lease` è meno rischioso di `--force` ma non rende sicuro il rewrite di un branch condiviso. Non fare mai rebase di `main` o `develop`, né force push su quei branch. Un rebase successivo all'approvazione può invalidare o rendere obsoleta la review: richiederla di nuovo.
 
-## Risoluzione conflitti durante rebase
+Rebase rewrites commit SHAs. `--force-with-lease` is less risky than `--force`, but does not make rewriting a shared branch safe. Never rebase or force-push `main` or `develop`. A rebase after approval can invalidate the review or make it outdated; request another review.
+
+## Resolving rebase conflicts
+
 ```bash
 git status
-# apri i file segnalati; combina correttamente le modifiche e rimuovi <<<<<<< ======= >>>>>>>
+# Open the listed files, combine changes correctly, and remove <<<<<<< ======= >>>>>>>.
 git add <file>
 git rebase --continue
 ```
-Ripeti per ogni commit in conflitto. Se non sai come risolvere, fermati e confrontati con chi ha modificato quella sezione. Per rinunciare: `git rebase --abort`. Dopo il rebase, esegui test e verifica il risultato.
 
-## Merge e scelta del metodo
-- `feature/*` e `fix/*` → `develop`: **Squash and merge** da GitHub, con titolo PR Conventional Commit; un commit logico per PR.
-- `develop` → `main`: **Create a merge commit** da GitHub. Consente di identificare la promozione della release; non abilitare linear history obbligatoria su `main`.
-- `hotfix/*` → `main`: PR con Squash merge consigliato per hotfix isolato; dopo il rilascio, riporta la modifica in `develop` tramite cherry-pick su un nuovo branch creato da `develop` e PR. Non cherry-pickare alla cieca se il fix è già presente.
+Repeat for each conflicting commit. If unsure, stop and consult the author of the affected section. To cancel, run `git rebase --abort`. After rebasing, run tests and verify the result.
 
-## Cherry-pick di ritorno hotfix (solo se necessario)
+## Merge methods
+
+- `feature/*` and `fix/*` → `develop`: **Squash and merge** on GitHub, using a Conventional Commit PR title. Each PR becomes one logical commit.
+- `develop` → `main`: **Create a merge commit** on GitHub to identify the release promotion. Do not require linear history on `main`.
+- `hotfix/*` → `main`: a PR with squash merge is recommended for an isolated hotfix. After release, bring the fix into `develop` by cherry-picking onto a new branch from `develop` and opening a PR. Check whether the fix is already present first.
+
+## Backporting a hotfix (only when needed)
+
 ```bash
 git switch develop
 git pull --ff-only origin develop
 git switch -c fix/backport-production-crash
-git cherry-pick <sha-commit-hotfix-su-main>
-# se ci sono conflitti: risolvi, git add <file>, git cherry-pick --continue
-# in alternativa: git cherry-pick --abort
+git cherry-pick <hotfix-commit-sha-on-main>
+# If conflicts occur: resolve them, git add <file>, then git cherry-pick --continue.
+# To cancel: git cherry-pick --abort.
 git push -u origin fix/backport-production-crash
 ```
-Aprire PR verso `develop` con review obbligatoria. Evitare di backportare il merge commit invece del commit di fix.
+
+Open a PR into `develop` with the required review. Backport the fix commit, not the merge commit.
 
 ## Git cheat sheet
-- `git status`: modifiche e branch corrente.
-- `git diff` / `git diff --cached`: prima e dopo lo staging.
-- `git log --oneline --graph --decorate --all`: cronologia.
-- `git fetch`: aggiorna riferimenti remoti senza modificare la working tree.
-- `git switch -c ...`: crea branch; `git switch ...`: cambia branch.
-- `git restore <file>`: scarta modifiche locali non committate (attenzione).
-- `git reflog`: aiuta a recuperare commit locali dopo errori; chiedere supporto prima di comandi distruttivi.
 
-## Anti-pattern
-No `git push --force` sui rami protetti; no commit enormi e multi-obiettivo; no `git add .` senza controllare `git status`; no risoluzione automatica dei conflitti senza comprensione; no commit di `.env` o secrets.
+- `git status`: show changes and the current branch.
+- `git diff` / `git diff --cached`: inspect unstaged and staged changes.
+- `git log --oneline --graph --decorate --all`: inspect history.
+- `git fetch`: update remote references without changing the working tree.
+- `git switch -c ...`: create a branch; `git switch ...`: switch branches.
+- `git restore <file>`: discard uncommitted local changes; use with care.
+- `git reflog`: help recover local commits after mistakes. Ask for support before running destructive commands.
+
+## Anti-patterns
+
+Do not use `git push --force` on protected branches, create huge commits with unrelated changes, run `git add .` without checking `git status`, resolve conflicts automatically without understanding them, or commit `.env` files or secrets.

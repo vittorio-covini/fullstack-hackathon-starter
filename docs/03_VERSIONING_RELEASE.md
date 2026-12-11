@@ -1,38 +1,49 @@
-# Semantic Versioning e release manuali
+# Semantic Versioning and manual releases
 
-## Versione SemVer
-Formato `MAJOR.MINOR.PATCH`, tag `vMAJOR.MINOR.PATCH`.
-- MAJOR: cambiamenti incompatibili nelle interfacce/contratti pubblici.
-- MINOR: funzionalità compatibili.
-- PATCH: correzioni compatibili.
-Esempi: `0.1.0`, `0.2.0`, `0.2.1`, `1.0.0`.
+## SemVer versions
 
-## Fase 0.x
-Partiamo da `0.1.0` perché il progetto è iniziale. In SemVer le API 0.y.z sono instabili e le regole di compatibilità sono più flessibili: nel team adottiamo comunque disciplina comunicando cambiamenti incompatibili. Passiamo a `1.0.0` quando il contratto pubblico è considerato stabile.
+Use `MAJOR.MINOR.PATCH` for versions and `vMAJOR.MINOR.PATCH` for tags.
+
+- MAJOR: incompatible changes to public interfaces or contracts.
+- MINOR: backward-compatible features.
+- PATCH: backward-compatible fixes.
+
+Examples: `0.1.0`, `0.2.0`, `0.2.1`, `1.0.0`.
+
+## The 0.x phase
+
+Start at `0.1.0` while the project is in early development. Under SemVer, 0.y.z APIs are unstable and compatibility rules are more flexible. The team should still communicate breaking changes. Move to `1.0.0` when the public contract is considered stable.
 
 ## Conventional Commits
-Formato `type(scope): description` (scope facoltativo). `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`, `build`; `!` o footer `BREAKING CHANGE:` per incompatibilità. Il mapping automatico feat→MINOR/fix→PATCH vale come convenzione utile, non sostituisce la decisione umana di versione né copre necessariamente tutte le modifiche.
 
-## Release: passaggi del Release Owner
-1. Concordare lo scope, fissare un breve freeze delle integrazioni e comunicare la release candidata.
-2. Assicurarsi che `develop` sia aggiornato, avviabile con Docker, testato localmente e approvato.
-3. Aprire PR `develop` → `main`, ottenere approvazione e fare **merge commit**.
-4. Identificare il commit finale di `main` e determinare il nuovo numero di versione non ancora usato.
-5. Da una copia aggiornata di `main`: 
-```bash
-git switch main
-git pull --ff-only origin main
-git tag -a v0.2.0 -m "Release v0.2.0"
-git push origin v0.2.0
-```
-6. Pubblicare una GitHub Release associata al tag (facoltativa ma consigliata), annotando modifiche e istruzioni demo.
-7. Verificare che il tag punti al commit di `main` atteso e comunicare la versione al team.
+Use `type(scope): description`, with an optional scope. Types include `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`, and `build`. Mark incompatible changes with `!` or a `BREAKING CHANGE:` footer. Mapping feat→MINOR and fix→PATCH is a useful convention, but does not replace the human version decision or necessarily cover every change.
 
-## Caso hotfix
-Correggere da `main` mediante `hotfix/*`, PR e review, poi creare nuovo tag PATCH se applicabile. Riportare la modifica in `develop` mediante branch di backport e cherry-pick/PR; verificare che non venga persa nel release successivo.
+## Release owner procedure
 
-## Ripristino
-Nessun deployment automatizzato. Per problemi demo, si può eseguire il checkout del tag precedente in una working copy distinta (o ripristinare immagine/artefatto locale se previsto). Non spostare o sovrascrivere tag già pubblicati: pubblicare una versione successiva.
+1. Agree on scope, set a short integration freeze, and announce the release candidate.
+2. Ensure `develop` is up to date, starts with Docker, has been tested locally, and is approved.
+3. Open a PR from `develop` to `main`, obtain approval, and create a **merge commit**.
+4. Identify the final commit on `main` and choose a new, unused version number.
+5. From an updated checkout of `main`, run the following, replacing the example version as needed:
 
-## GitVersion (non utilizzato)
-GitVersion è uno strumento opzionale per calcolo automatico di versioni; **non è configurato nello starter**. Non introdurre `GitVersion.yml` finché non si decide il modello di versionamento dei branch e il comportamento sulle release. L'attuale fonte di verità resta il tag SemVer manuale creato dal Release Owner.
+   ```bash
+   git switch main
+   git pull --ff-only origin main
+   git tag -a v0.2.0 -m "Release v0.2.0"
+   git push origin v0.2.0
+   ```
+
+6. Publish a GitHub Release for the tag (optional but recommended), including changes and demo instructions.
+7. Verify that the tag points to the intended `main` commit and announce the version to the team.
+
+## Hotfixes
+
+Branch from `main` using `hotfix/*`, open a PR, and obtain review. Create a new PATCH tag where applicable. Bring the fix into `develop` through a backport branch and cherry-pick/PR, ensuring it is retained in the next release.
+
+## Recovery
+
+There is no automated deployment. For demo issues, check out the previous tag in a separate working copy, or restore a local image/artifact if available. Never move or overwrite published tags; publish a new version instead.
+
+## GitVersion (not used)
+
+GitVersion is an optional tool for automatic version calculation. It is **not configured in this starter**. Do not add `GitVersion.yml` until the branch versioning model and release behavior have been agreed. The manually created SemVer tag remains the source of truth.

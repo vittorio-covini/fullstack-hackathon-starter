@@ -1,20 +1,22 @@
-# Backend — TriulzaHackaton
+# Backend — fullstack-hackathon-starter
 
-Scheletro backend Python/FastAPI per un hackathon. Comprende un esempio CRUD con dati mock in memoria, Swagger e avvio locale tramite Docker Compose. Nessun database o servizio esterno.
+A Python/FastAPI backend starter for hackathons. Includes CRUD endpoints backed by in-memory mock data, Swagger documentation, and local startup with Docker Compose. No database or external service is required.
 
-## Setup backend
+<a id="setup-backend"></a>
 
-### Prerequisiti
+## Backend setup
+
+### Prerequisites
 
 - Git.
-- Docker Desktop avviato con container Linux, oppure Docker Engine con Compose v2.
-- Porta locale 8000 disponibile. Python locale non è necessario.
+- Docker Desktop running Linux containers, or Docker Engine with Compose v2.
+- Local port 8000 available. A local Python installation is not required.
 
-**Eseguire tutti i comandi dalla radice del repository `TriulzaHackaton`, non dalla cartella `backend`.** Se sei dentro `backend`, esegui prima `cd ..`.
+**Run all commands from the `fullstack-hackathon-starter` repository root, not the `backend` folder.** If you are in `backend`, run `cd ..` first.
 
-### Configurazione
+### Configuration
 
-Copia il file di esempio solo al primo setup, se `backend/.env` non esiste già.
+Copy the sample file during initial setup only if `backend/.env` does not already exist.
 
 PowerShell:
 
@@ -28,53 +30,55 @@ Bash:
 cp backend/.env.example backend/.env
 ~~~
 
-Non versionare il file .env. Variabili disponibili:
+Never commit `.env`. Available variables:
 
-| Variabile | Uso | Default |
+| Variable | Purpose | Default |
 | --- | --- | --- |
-| APP_NAME | Titolo API e Swagger | TriulzaHackaton API |
-| APP_ENV | Etichetta ambiente; non cambia automaticamente il comportamento | development |
-| CORS_ORIGINS | Array JSON delle origini frontend ammesse | ["http://localhost:3000"] |
-| PORT | Porta pubblicata sul computer; nel container rimane 8000 | 8000 |
-| LOG_LEVEL | Livello di log Uvicorn | info |
+| APP_NAME | API and Swagger title | See `backend/.env.example`; override as described below |
+| APP_ENV | Environment label; does not automatically change behavior | development |
+| CORS_ORIGINS | JSON array of allowed frontend origins | ["http://localhost:3000"] |
+| PORT | Host port; the container port remains 8000 | 8000 |
+| LOG_LEVEL | Uvicorn log level | info |
 
-### Avvio
+For generic branding, set `APP_NAME="fullstack-hackathon-starter API"` in your local `backend/.env`. The checked-in configuration and application fallback still use a legacy title; this documentation-only update does not change those defaults.
+
+### Startup
 
 ~~~bash
 docker compose --env-file ./backend/.env up --build
 ~~~
 
-Il flag --env-file serve anche a interpolare PORT nel Compose. Usarlo nei comandi successivi per mantenere la stessa configurazione.
+The `--env-file` flag also supplies `PORT` for Compose interpolation. Include it in subsequent commands to keep the same configuration.
 
 - Swagger: http://localhost:8000/docs
 - ReDoc: http://localhost:8000/redoc
 - OpenAPI: http://localhost:8000/openapi.json
 - Health: http://localhost:8000/api/health
 
-Se cambi PORT, aggiorna la porta negli URL. Le modifiche a backend/src attivano il reload; modifiche alle dipendenze richiedono un rebuild. Il reload azzera i mock.
+If you change `PORT`, update the URLs accordingly. Changes in `backend/src` trigger a reload; dependency changes require a rebuild. Reloading resets mock data.
 
-### Endpoint di esempio
+### Example endpoints
 
-| Metodo | Route | Risposta |
+| Method | Route | Response |
 | --- | --- | --- |
-| GET | /api/health | 200, stato del processo |
-| GET | /api/items?offset=0&limit=20 | 200, items e metadati di paginazione |
-| GET | /api/items/{item_id} | 200 oppure 404 |
-| POST | /api/items | 201, item creato |
-| PUT | /api/items/{item_id} | 200, sostituzione completa oppure 404 |
-| DELETE | /api/items/{item_id} | 204 senza corpo oppure 404 |
+| GET | /api/health | 200, process status |
+| GET | /api/items?offset=0&limit=20 | 200, items and pagination metadata |
+| GET | /api/items/{item_id} | 200 or 404 |
+| POST | /api/items | 201, created item |
+| PUT | /api/items/{item_id} | 200, full replacement, or 404 |
+| DELETE | /api/items/{item_id} | 204 with no body, or 404 |
 
-Body POST/PUT:
+POST/PUT body:
 
 ~~~json
 {"name": "Example item", "description": "Optional description"}
 ~~~
 
-Il nome è obbligatorio, non vuoto e lungo al massimo 100 caratteri. La descrizione ha un massimo di 1000 caratteri e default vuoto. PUT sostituisce tutti i campi: omettere description la svuota. Campi sconosciuti e parametri non validi producono 422. Gli ID sono interi positivi; limit va da 1 a 100.
+The name is required, must not be blank, and has a maximum length of 100 characters. The description allows up to 1000 characters and defaults to an empty string. PUT replaces all fields: omitting `description` clears it. Unknown fields and invalid parameters return 422. IDs are positive integers; `limit` ranges from 1 to 100.
 
-I dati iniziali sono in backend/src/mock_data/items.json. Le scritture sono solo in memoria: riavvio e reload ripristinano i dati iniziali. Usare un solo processo e una sola istanza; ogni processo avrebbe uno store distinto. Il JSON non viene modificato dalle API.
+Initial data is in `backend/src/mock_data/items.json`. Writes are kept in memory only; restarts and reloads restore the initial data. Use one process and one instance, since each process has its own store. The API does not modify the JSON file.
 
-### Test e comandi utili
+### Tests and useful commands
 
 ~~~bash
 docker compose --env-file ./backend/.env config --quiet
@@ -84,27 +88,27 @@ docker compose --env-file ./backend/.env logs -f backend
 docker compose --env-file ./backend/.env down
 ~~~
 
-I test coprono CRUD, validazione, paginazione, errori, isolamento dei mock, CORS e schema OpenAPI. Il target Docker development include gli strumenti di test; il target base contiene solo il runtime applicativo. Le dipendenze dirette hanno versioni fissate nei requirements; le transitive non hanno ancora un lockfile.
+Tests cover CRUD, validation, pagination, errors, mock isolation, CORS, and the OpenAPI schema. The Docker `development` target includes test tools; `base` contains only the application runtime. Requirements files pin direct dependencies; transitive dependencies do not yet have a lockfile.
 
-### Problemi comuni
+### Troubleshooting
 
-- Docker non risponde: avvia Docker Desktop e verifica il motore Linux con docker version.
-- Porta occupata: cambia PORT in backend/.env e ricrea il servizio.
-- Configurazione ambiente modificata: riesegui il comando di avvio con --build; un semplice reload del codice non aggiorna le variabili del container.
-- CORS: aggiungi l'origine frontend esatta a CORS_ORIGINS come array JSON.
+- Docker is unresponsive: start Docker Desktop and check the Linux engine with `docker version`.
+- Port is busy: change `PORT` in `backend/.env` and recreate the service.
+- Environment configuration changed: rerun the startup command with `--build`. Code reload alone does not update container variables.
+- CORS errors: add the exact frontend origin to `CORS_ORIGINS` as a JSON array.
 
-## Struttura del backend
+## Backend structure
 
 ```text
 src/
-  main.py          # Creazione app e collegamento dei componenti
-  controllers/     # Route HTTP e documentazione Swagger
-  services/        # Logica applicativa
-  repositories/    # Accesso ai dati mock
-  schemas/         # Modelli Pydantic di richiesta e risposta
-  core/            # Configurazione ed errori
-  mock_data/       # Dati JSON iniziali
-tests/             # Test HTTP
+  main.py          # App creation and component wiring
+  controllers/     # HTTP routes and Swagger documentation
+  services/        # Application logic
+  repositories/    # Mock data access
+  schemas/         # Pydantic request and response models
+  core/            # Configuration and errors
+  mock_data/       # Initial JSON data
+tests/             # HTTP tests
 ```
 
-Per le convenzioni e la procedura per aggiungere endpoint, vedi [architettura](../docs/ARCHITECTURE.md). Torna al [README principale](../README.md).
+See the [architecture guide](../docs/ARCHITECTURE.md) for conventions and the procedure for adding endpoints. Return to the [main README](../README.md).
